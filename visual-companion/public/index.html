@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>呼吸秒表 - 视觉伴侣</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    @keyframes breathe-in {
+      0% { transform: scale(0.8); opacity: 0.6; }
+      100% { transform: scale(1.2); opacity: 1; }
+    }
+    @keyframes breathe-out {
+      0% { transform: scale(1.2); opacity: 1; }
+      100% { transform: scale(0.8); opacity: 0.6; }
+    }
+    .breathing-in { animation: breathe-in 4s ease-in-out infinite; }
+    .breathing-out { animation: breathe-out 4s ease-in-out infinite; }
+  </style>
+</head>
+<body class="bg-gradient-to-br from-slate-900 via-purple-900 to-slate-900 min-h-screen text-white">
+  <div class="container mx-auto px-4 py-8">
+    <header class="text-center mb-12">
+      <h1 class="text-4xl font-bold mb-2">呼吸秒表</h1>
+      <p class="text-purple-300">视觉伴侣界面</p>
+    </header>
+
+    <!-- 状态卡片 -->
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+      <div class="bg-white/10 backdrop-blur-lg rounded-xl p-6 text-center">
+        <div class="text-3xl font-bold text-green-400" id="status-indicator">●</div>
+        <div class="text-sm text-gray-300 mt-2">服务状态</div>
+        <div class="text-lg font-semibold" id="status-text">运行中</div>
+      </div>
+      <div class="bg-white/10 backdrop-blur-lg rounded-xl p-6 text-center">
+        <div class="text-3xl font-bold text-blue-400" id="session-count">0</div>
+        <div class="text-sm text-gray-300 mt-2">记录次数</div>
+        <div class="text-lg font-semibold">历史数据</div>
+      </div>
+      <div class="bg-white/10 backdrop-blur-lg rounded-xl p-6 text-center">
+        <div class="text-3xl font-bold text-purple-400">AI</div>
+        <div class="text-sm text-gray-300 mt-2">分析引擎</div>
+        <div class="text-lg font-semibold">DeepSeek-V4</div>
+      </div>
+    </div>
+
+    <!-- 呼吸动画演示 -->
+    <div class="bg-white/10 backdrop-blur-lg rounded-xl p-8 mb-8">
+      <h2 class="text-2xl font-bold mb-6 text-center">呼吸动画演示</h2>
+      <div class="flex justify-center items-center h-64">
+        <div class="relative">
+          <div id="breath-circle" class="w-48 h-48 rounded-full bg-gradient-to-br from-blue-400 to-purple-500 flex items-center justify-center shadow-2xl breathing-in">
+            <div class="text-center">
+              <div class="text-2xl font-bold" id="phase-text">吸气</div>
+              <div class="text-4xl font-bold mt-2" id="timer-display">0:00</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="flex justify-center gap-4 mt-6">
+        <button id="btn-start" class="px-6 py-3 bg-green-500 hover:bg-green-600 rounded-lg font-semibold transition">开始</button>
+        <button id="btn-switch" class="px-6 py-3 bg-yellow-500 hover:bg-yellow-600 rounded-lg font-semibold transition" disabled>切换</button>
+        <button id="btn-stop" class="px-6 py-3 bg-red-500 hover:bg-red-600 rounded-lg font-semibold transition" disabled>结束</button>
+      </div>
+    </div>
+
+    <!-- 数据图表区域 -->
+    <div class="bg-white/10 backdrop-blur-lg rounded-xl p-8">
+      <h2 class="text-2xl font-bold mb-6 text-center">呼吸数据分析</h2>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div class="bg-slate-800/50 rounded-lg p-6">
+          <h3 class="text-lg font-semibold mb-4 text-blue-300">吸气时长趋势</h3>
+          <canvas id="inhale-chart" width="400" height="200"></canvas>
+        </div>
+        <div class="bg-slate-800/50 rounded-lg p-6">
+          <h3 class="text-lg font-semibold mb-4 text-purple-300">呼气时长趋势</h3>
+          <canvas id="exhale-chart" width="400" height="200"></canvas>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // 演示用：模拟呼吸计时
+    let isRunning = false;
+    let isInhale = true;
+    let startTime = null;
+    let timerInterval = null;
+
+    const circle = document.getElementById('breath-circle');
+    const phaseText = document.getElementById('phase-text');
+    const timerDisplay = document.getElementById('timer-display');
+    const btnStart = document.getElementById('btn-start');
+    const btnSwitch = document.getElementById('btn-switch');
+    const btnStop = document.getElementById('btn-stop');
+
+    btnStart.addEventListener('click', () => {
+      isRunning = true;
+      isInhale = true;
+      startTime = Date.now();
+      btnStart.disabled = true;
+      btnSwitch.disabled = false;
+      btnStop.disabled = false;
+      circle.className = 'w-48 h-48 rounded-full bg-gradient-to-br from-blue-400 to-purple-500 flex items-center justify-center shadow-2xl breathing-in';
+      phaseText.textContent = '吸气';
+      timerInterval = setInterval(updateTimer, 100);
+    });
+
+    btnSwitch.addEventListener('click', () => {
+      isInhale = !isInhale;
+      startTime = Date.now();
+      if (isInhale) {
+        circle.className = 'w-48 h-48 rounded-full bg-gradient-to-br from-blue-400 to-purple-500 flex items-center justify-center shadow-2xl breathing-in';
+        phaseText.textContent = '吸气';
+      } else {
+        circle.className = 'w-48 h-48 rounded-full bg-gradient-to-br from-purple-400 to-pink-500 flex items-center justify-center shadow-2xl breathing-out';
+        phaseText.textContent = '呼气';
+      }
+    });
+
+    btnStop.addEventListener('click', () => {
+      isRunning = false;
+      clearInterval(timerInterval);
+      btnStart.disabled = false;
+      btnSwitch.disabled = true;
+      btnStop.disabled = true;
+      timerDisplay.textContent = '0:00';
+      circle.className = 'w-48 h-48 rounded-full bg-gradient-to-br from-blue-400 to-purple-500 flex items-center justify-center shadow-2xl';
+    });
+
+    function updateTimer() {
+      const elapsed = Math.floor((Date.now() - startTime) / 1000);
+      const mins = Math.floor(elapsed / 60);
+      const secs = elapsed % 60;
+      timerDisplay.textContent = `${mins}:${secs.toString().padStart(2, '0')}`;
+    }
+
+    // 检查服务状态
+    fetch('/api/status')
+      .then(res => res.json())
+      .then(data => {
+        document.getElementById('status-text').textContent = '运行中';
+      })
+      .catch(() => {
+        document.getElementById('status-text').textContent = '连接失败';
+        document.getElementById('status-indicator').className = 'text-3xl font-bold text-red-400';
+      });
+  </script>
+</body>
+</html>

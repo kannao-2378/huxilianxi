@@ -1,0 +1,14 @@
+{
+  "name": "breath-timer-server",
+  "version": "1.0.0",
+  "description": "呼吸秒表后端 API 服务",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "cors": "^2.8.5",
+    "dotenv": "^17.4.2",
+    "express": "^4.18.2"
+  }
+}

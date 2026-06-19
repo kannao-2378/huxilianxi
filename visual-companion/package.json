@@ -1,0 +1,13 @@
+{
+  "name": "breath-timer-visual-companion",
+  "version": "1.0.0",
+  "description": "呼吸秒表视觉伴侣",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "express": "^4.18.2",
+    "http-proxy-middleware": "^2.0.6"
+  }
+}
