@@ -1,8 +1,51 @@
-# React + Vite
+# 呼吸秒表 (huxilianxi)
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+一个呼吸练习计时应用，支持记录呼吸时长、AI 分析呼吸阶段。
 
-Currently, two official plugins are available:
+## 功能特性
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react/README.md) uses [Babel](https://babeljs.io/) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+- 呼吸计时器（区分吸气和呼气）
+- 历史记录管理
+- AI 分析（火山方舟 DeepSeek）
+- 后端数据存储
+
+## 技术栈
+
+- React 18 + Vite
+- TailwindCSS
+- Express 后端
+- LocalStorage + 后端存储
+
+## 快速开始
+
+```bash
+# 安装依赖
+npm install
+
+# 配置环境变量
+cp .env.example .env
+# 编辑 .env 填入你的火山方舟 API Key
+
+# 启动后端
+cd server && npm install && npm start
+
+# 启动前端（新终端）
+npm run dev
+```
+
+## 环境变量
+
+在 `.env` 文件中配置：
+
+```
+VOLCANO_API_KEY=your_api_key_here
+VOLCANO_MODEL=deepseek-v4-pro-260425
+PORT=3001
+```
+
+## 部署
+
+前端构建：
+```bash
+npm run build
+```
